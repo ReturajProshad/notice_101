@@ -15,7 +15,12 @@ class NoticeApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      localizationsDelegates: context.localizationDelegates,
+      // easy_localization's own list registers flutter_localizations'
+      // delegates, which material_ui's MaterialApp can't see (no bn).
+      localizationsDelegates: [
+        EasyLocalization.of(context)!.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       routerConfig: ref.watch(appRouterProvider),
