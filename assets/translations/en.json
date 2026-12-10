@@ -1,0 +1,12 @@
+{
+  "app": {
+    "title": "Notice 101"
+  },
+  "notices": {
+    "title": "Notices"
+  },
+  "language": {
+    "switch_tooltip": "Switch to Bangla",
+    "short_label": "বাং"
+  }
+}
