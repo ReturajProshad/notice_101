@@ -12,12 +12,21 @@ import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_feed.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_filter.dart';
+import 'package:notice_101/features/notices/domain/failures/notice_failure.dart';
 import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Repository whose every load waits until the test completes it.
+/// Loads wait until the test completes them; saves can be held or failed.
 class FakeNoticeRepository implements NoticeRepository {
   final List<Completer<NoticeFeed>> loads = [];
+  final List<String> markReadCalls = [];
+  int markAllCalls = 0;
+
+  /// When set, every save waits for it before finishing.
+  Completer<void>? saveGate;
+
+  /// When true, saves throw like a failed server call.
+  bool failSaves = false;
 
   Completer<NoticeFeed> get lastLoad => loads.last;
 
@@ -29,10 +38,22 @@ class FakeNoticeRepository implements NoticeRepository {
   }
 
   @override
-  Future<void> markAsRead(String id) async {}
+  Future<void> markAsRead(String id) async {
+    markReadCalls.add(id);
+    await _save();
+  }
 
   @override
-  Future<int> markAllAsRead() async => 0;
+  Future<int> markAllAsRead() async {
+    markAllCalls++;
+    await _save();
+    return 0;
+  }
+
+  Future<void> _save() async {
+    await saveGate?.future;
+    if (failSaves) throw const NoticeServerFailure(503);
+  }
 }
 
 final DateTime testNow = DateTime.utc(2026, 12, 10, 6);

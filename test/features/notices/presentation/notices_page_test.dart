@@ -109,6 +109,13 @@ void main() {
 
     expect(find.byType(NoticeCard), findsNWidgets(2));
     expect(find.text("Couldn't refresh notices"), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Retry'));
+    await tester.pump();
+    expect(repository.loads, hasLength(3));
+    repository.lastLoad.complete(feed);
+    await settleLoad(tester);
+    expect(find.byType(NoticeCard), findsNWidgets(2));
   });
 
   testWidgets('Bangla shows Bangla titles and Bangla digits', (tester) async {

@@ -8,15 +8,15 @@ part of 'notices_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Owns the notices list. Read state and filters arrive in Phase 4.
+/// Owns the notices list and its read state, updated optimistically.
 
 @ProviderFor(NoticesController)
 final noticesControllerProvider = NoticesControllerProvider._();
 
-/// Owns the notices list. Read state and filters arrive in Phase 4.
+/// Owns the notices list and its read state, updated optimistically.
 final class NoticesControllerProvider
     extends $AsyncNotifierProvider<NoticesController, NoticeFeed> {
-  /// Owns the notices list. Read state and filters arrive in Phase 4.
+  /// Owns the notices list and its read state, updated optimistically.
   NoticesControllerProvider._()
     : super(
         from: null,
@@ -36,9 +36,9 @@ final class NoticesControllerProvider
   NoticesController create() => NoticesController();
 }
 
-String _$noticesControllerHash() => r'b18927fc931c894068960b73fcb4410843319789';
+String _$noticesControllerHash() => r'3d3fe74ba7d53030f4ba1b8ea7af1407f235b51a';
 
-/// Owns the notices list. Read state and filters arrive in Phase 4.
+/// Owns the notices list and its read state, updated optimistically.
 
 abstract class _$NoticesController extends $AsyncNotifier<NoticeFeed> {
   FutureOr<NoticeFeed> build();
