@@ -14,6 +14,10 @@ void showActionSnackBar(
       SnackBar(
         content: Text(message),
         action: SnackBarAction(label: actionLabel, onPressed: onAction),
+        // With an action, Flutter keeps a snackbar until tapped; an Undo
+        // that never leaves goes stale (and stays in the old language).
+        persist: false,
+        duration: const Duration(seconds: 6),
       ),
     );
 }

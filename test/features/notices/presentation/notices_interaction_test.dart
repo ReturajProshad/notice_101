@@ -169,6 +169,18 @@ void main() {
     expect(repository.markUnreadCalls, ['n1']);
   });
 
+  testWidgets('the Undo snackbar closes by itself', (tester) async {
+    await pumpLoaded(tester);
+
+    await tester.drag(find.text('Holiday notice'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Marked as unread'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 7));
+    await tester.pumpAndSettle();
+    expect(find.text('Marked as unread'), findsNothing);
+  });
+
   testWidgets('swiping a read notice marks it unread', (tester) async {
     await pumpLoaded(tester);
 
