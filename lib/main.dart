@@ -13,7 +13,11 @@ Future<void> main() async {
       supportedLocales: AppLocales.supported,
       path: AppLocales.path,
       fallbackLocale: AppLocales.en,
-      child: const ProviderScope(child: NoticeApp()),
+      child: const ProviderScope(retry: _noAutoRetry, child: NoticeApp()),
     ),
   );
 }
+
+/// Riverpod 3 retries failed providers by default. We want the error
+/// screen and its Retry button instead, so retries stay user-driven.
+Duration? _noAutoRetry(int retryCount, Object error) => null;

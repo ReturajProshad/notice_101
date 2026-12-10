@@ -11,7 +11,7 @@ class NoticeApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      onGenerateTitle: (_) => LocaleKeys.app_title.tr(),
+      onGenerateTitle: (context) => context.tr(LocaleKeys.app_title),
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

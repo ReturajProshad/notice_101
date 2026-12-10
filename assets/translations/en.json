@@ -2,8 +2,34 @@
   "app": {
     "title": "Notice 101"
   },
+  "common": {
+    "retry": "Retry"
+  },
   "notices": {
-    "title": "Notices"
+    "title": "Notices",
+    "loading": "Loading notices",
+    "badge_new": "New",
+    "empty": {
+      "title": "No notices yet",
+      "message": "New notices from your school show up here"
+    },
+    "error": {
+      "title": "Couldn't load notices",
+      "network": "Check your connection and try again.",
+      "generic": "Something went wrong on our side. Please try again.",
+      "refresh_failed": "Couldn't refresh notices"
+    }
+  },
+  "category": {
+    "exams": "Exams",
+    "classes": "Classes",
+    "general": "General"
+  },
+  "time": {
+    "just_now": "Just now",
+    "minutes_ago": "{} min ago",
+    "hours_ago": "{} h ago",
+    "yesterday": "Yesterday"
   },
   "language": {
     "switch_tooltip": "Switch to Bangla",

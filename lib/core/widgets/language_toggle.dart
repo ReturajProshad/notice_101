@@ -15,8 +15,8 @@ class LanguageToggle extends StatelessWidget {
       onPressed: () =>
           context.setLocale(isBangla ? AppLocales.en : AppLocales.bn),
       child: Tooltip(
-        message: LocaleKeys.language_switch_tooltip.tr(),
-        child: Text(LocaleKeys.language_short_label.tr()),
+        message: context.tr(LocaleKeys.language_switch_tooltip),
+        child: Text(context.tr(LocaleKeys.language_short_label)),
       ),
     );
   }
