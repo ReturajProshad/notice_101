@@ -223,6 +223,54 @@ final class MarkNoticeAsReadProvider
 
 String _$markNoticeAsReadHash() => r'0ac4c0014ae3f0f4660d6bea2e33579ac86685db';
 
+@ProviderFor(markNoticeAsUnread)
+final markNoticeAsUnreadProvider = MarkNoticeAsUnreadProvider._();
+
+final class MarkNoticeAsUnreadProvider
+    extends
+        $FunctionalProvider<
+          MarkNoticeAsUnread,
+          MarkNoticeAsUnread,
+          MarkNoticeAsUnread
+        >
+    with $Provider<MarkNoticeAsUnread> {
+  MarkNoticeAsUnreadProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'markNoticeAsUnreadProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$markNoticeAsUnreadHash();
+
+  @$internal
+  @override
+  $ProviderElement<MarkNoticeAsUnread> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  MarkNoticeAsUnread create(Ref ref) {
+    return markNoticeAsUnread(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MarkNoticeAsUnread value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MarkNoticeAsUnread>(value),
+    );
+  }
+}
+
+String _$markNoticeAsUnreadHash() =>
+    r'931a78d5d8a5562f4ba59a27aa9321b858699213';
+
 @ProviderFor(markAllNoticesAsRead)
 final markAllNoticesAsReadProvider = MarkAllNoticesAsReadProvider._();
 

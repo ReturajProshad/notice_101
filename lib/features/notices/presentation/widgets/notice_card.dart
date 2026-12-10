@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/locale_keys.g.dart';
 import 'package:notice_101/core/theme/theme_context.dart';
@@ -80,11 +81,29 @@ class NoticeCard extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: spacing.xxs),
-                            Text(
-                              meta,
-                              style: context.textStyles.bodySmall?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              ),
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    meta,
+                                    style: context.textStyles.bodySmall
+                                        ?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                  ),
+                                ),
+                                if (notice.hasAttachment) ...[
+                                  SizedBox(width: spacing.xs),
+                                  Icon(
+                                    Icons.attach_file_rounded,
+                                    size: 14,
+                                    color: colors.onSurfaceVariant,
+                                    semanticLabel: context.tr(
+                                      LocaleKeys.notices_attachment_label,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ],
                         ),
@@ -105,9 +124,19 @@ class NoticeCard extends StatelessWidget {
                               top: spacing.md,
                               start: iconSize + spacing.md,
                             ),
-                            child: Text(
-                              notice.body.resolve(language),
-                              style: context.textStyles.bodyMedium,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  notice.body.resolve(language),
+                                  style: context.textStyles.bodyMedium,
+                                ),
+                                if (notice.attachmentUrl case final url?
+                                    when url.isNotEmpty) ...[
+                                  SizedBox(height: spacing.md),
+                                  _AttachmentChip(url: url),
+                                ],
+                              ],
                             ),
                           )
                         : const SizedBox(width: double.infinity),
@@ -118,6 +147,36 @@ class NoticeCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Shows the file name. Opening needs a launcher package, so the demo
+/// copies the link instead.
+class _AttachmentChip extends StatelessWidget {
+  const _AttachmentChip({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = Uri.tryParse(url)?.pathSegments.lastOrNull;
+    return ActionChip(
+      avatar: const Icon(Icons.attach_file_rounded, size: 18),
+      label: Text(
+        name == null || name.isEmpty
+            ? context.tr(LocaleKeys.notices_attachment_label)
+            : name,
+      ),
+      tooltip: context.tr(LocaleKeys.notices_attachment_label),
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        final copied = context.tr(LocaleKeys.notices_attachment_copied);
+        await Clipboard.setData(ClipboardData(text: url));
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(copied)));
+      },
     );
   }
 }

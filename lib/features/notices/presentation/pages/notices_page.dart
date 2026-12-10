@@ -3,11 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/locale_keys.g.dart';
+import 'package:notice_101/core/widgets/action_snack_bar.dart';
 import 'package:notice_101/core/widgets/language_toggle.dart';
-import 'package:notice_101/core/widgets/retry_snack_bar.dart';
 import 'package:notice_101/core/widgets/state_message_view.dart';
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_feed.dart';
+import 'package:notice_101/features/notices/domain/entities/notice_filter.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_controller.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_view_providers.dart';
 import 'package:notice_101/features/notices/presentation/formatters/notice_labels.dart';
@@ -29,11 +30,12 @@ class NoticesPage extends ConsumerWidget {
       final refreshFailed =
           previous?.isLoading == true && next.hasError && next.hasValue;
       if (refreshFailed) {
-        showRetrySnackBar(
+        showActionSnackBar(
           ScaffoldMessenger.of(context),
           message: context.tr(LocaleKeys.notices_error_refresh_failed),
-          retryLabel: context.tr(LocaleKeys.common_retry),
-          onRetry: () => ref.read(noticesControllerProvider.notifier).refresh(),
+          actionLabel: context.tr(LocaleKeys.common_retry),
+          onAction: () =>
+              ref.read(noticesControllerProvider.notifier).refresh(),
         );
       }
     });
@@ -86,11 +88,18 @@ class _NoticesBody extends ConsumerWidget {
         title: context.tr(LocaleKeys.notices_empty_title),
         message: context.tr(LocaleKeys.notices_empty_message),
       );
-    } else if (visible.isEmpty) {
+    } else if (visible.isEmpty &&
+        ref.watch(selectedFilterProvider) == NoticeFilter.unread) {
       content = StateMessageView(
         icon: Icons.done_all_rounded,
         title: context.tr(LocaleKeys.notices_caught_up_title),
         message: context.tr(LocaleKeys.notices_caught_up_message),
+      );
+    } else if (visible.isEmpty) {
+      content = StateMessageView(
+        icon: Icons.filter_alt_off_outlined,
+        title: context.tr(LocaleKeys.notices_no_match_title),
+        message: context.tr(LocaleKeys.notices_no_match_message),
       );
     } else {
       content = NoticesList(
@@ -98,6 +107,7 @@ class _NoticesBody extends ConsumerWidget {
         now: feed.serverTime,
         expandedId: ref.watch(expandedNoticeProvider),
         onOpen: (notice) => _open(context, ref, notice),
+        onToggleRead: (notice) => _toggleRead(context, ref, notice),
       );
     }
 
@@ -117,7 +127,31 @@ class _NoticesBody extends ConsumerWidget {
   /// Opens the notice in place and, if unread, marks it read at once.
   Future<void> _open(BuildContext context, WidgetRef ref, Notice notice) async {
     ref.read(expandedNoticeProvider.notifier).toggle(notice.id);
-    if (!notice.isRead) await _markRead(context, ref, notice.id);
+    if (!notice.isRead) await _setRead(context, ref, notice.id, read: true);
+  }
+
+  /// Swipe flips read / unread, then offers Undo once the save succeeds.
+  Future<void> _toggleRead(
+    BuildContext context,
+    WidgetRef ref,
+    Notice notice,
+  ) async {
+    final read = !notice.isRead;
+    final messenger = ScaffoldMessenger.of(context);
+    final done = context.tr(
+      read ? LocaleKeys.notices_marked_read : LocaleKeys.notices_marked_unread,
+    );
+    final undoLabel = context.tr(LocaleKeys.common_undo);
+
+    if (!await _setRead(context, ref, notice.id, read: read)) return;
+    showActionSnackBar(
+      messenger,
+      message: done,
+      actionLabel: undoLabel,
+      onAction: () {
+        if (context.mounted) _setRead(context, ref, notice.id, read: !read);
+      },
+    );
   }
 }
 
@@ -134,19 +168,26 @@ class _MarkAllReadButton extends ConsumerWidget {
   }
 }
 
-Future<void> _markRead(BuildContext context, WidgetRef ref, String id) =>
-    _saveWithRollbackMessage(
-      context,
-      ref,
-      save: () => ref.read(noticesControllerProvider.notifier).markAsRead(id),
-      failedKey: LocaleKeys.notices_error_mark_read_failed,
-      retry: () => _markRead(context, ref, id),
-    );
+Future<bool> _setRead(
+  BuildContext context,
+  WidgetRef ref,
+  String id, {
+  required bool read,
+}) {
+  final controller = ref.read(noticesControllerProvider.notifier);
+  return _saveWithRollbackMessage(
+    context,
+    save: () => read ? controller.markAsRead(id) : controller.markAsUnread(id),
+    failedKey: read
+        ? LocaleKeys.notices_error_mark_read_failed
+        : LocaleKeys.notices_error_mark_unread_failed,
+    retry: () => _setRead(context, ref, id, read: read),
+  );
+}
 
-Future<void> _markAllRead(BuildContext context, WidgetRef ref) =>
+Future<bool> _markAllRead(BuildContext context, WidgetRef ref) =>
     _saveWithRollbackMessage(
       context,
-      ref,
       save: () => ref.read(noticesControllerProvider.notifier).markAllAsRead(),
       failedKey: LocaleKeys.notices_error_mark_all_failed,
       retry: () => _markAllRead(context, ref),
@@ -154,9 +195,8 @@ Future<void> _markAllRead(BuildContext context, WidgetRef ref) =>
 
 /// Runs an optimistic save; if it was rolled back, offers Retry.
 /// The messenger and texts are read before the `await`, so no stale context.
-Future<void> _saveWithRollbackMessage(
-  BuildContext context,
-  WidgetRef ref, {
+Future<bool> _saveWithRollbackMessage(
+  BuildContext context, {
   required Future<bool> Function() save,
   required String failedKey,
   required VoidCallback retry,
@@ -165,13 +205,14 @@ Future<void> _saveWithRollbackMessage(
   final message = context.tr(failedKey);
   final retryLabel = context.tr(LocaleKeys.common_retry);
 
-  if (await save()) return;
-  showRetrySnackBar(
+  if (await save()) return true;
+  showActionSnackBar(
     messenger,
     message: message,
-    retryLabel: retryLabel,
-    onRetry: () {
+    actionLabel: retryLabel,
+    onAction: () {
       if (context.mounted) retry();
     },
   );
+  return false;
 }

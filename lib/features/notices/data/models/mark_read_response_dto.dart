@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'mark_read_response_dto.freezed.dart';
 part 'mark_read_response_dto.g.dart';
 
-/// `POST /notices/{id}/read` → `{ id, is_read: true }`
+/// `POST` / `DELETE /notices/{id}/read` → `{ id, is_read }`
 @freezed
 abstract class MarkReadResponseDto with _$MarkReadResponseDto {
   const factory MarkReadResponseDto({

@@ -36,7 +36,7 @@ final class NoticesControllerProvider
   NoticesController create() => NoticesController();
 }
 
-String _$noticesControllerHash() => r'3d3fe74ba7d53030f4ba1b8ea7af1407f235b51a';
+String _$noticesControllerHash() => r'0d9c2655db45e73a0f0e4a0446622719c54d2436';
 
 /// Owns the notices list and its read state, updated optimistically.
 

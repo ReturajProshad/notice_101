@@ -92,7 +92,14 @@ abstract final class AppTheme {
         backgroundColor: scheme.surface,
         selectedColor: scheme.primary,
         side: BorderSide(color: scheme.outline),
-        labelStyle: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
+        // State-aware, so Choice and Filter chips both read on the fill.
+        labelStyle: text.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? scheme.onPrimary
+                : scheme.onSurfaceVariant,
+          ),
+        ),
         secondaryLabelStyle: text.labelLarge?.copyWith(color: scheme.onPrimary),
         checkmarkColor: scheme.onPrimary,
         showCheckmark: false,

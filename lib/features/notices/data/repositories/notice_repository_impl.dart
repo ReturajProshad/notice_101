@@ -10,8 +10,8 @@ import 'package:notice_101/features/notices/domain/entities/notice_filter.dart';
 import 'package:notice_101/features/notices/domain/failures/notice_failure.dart';
 import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
 
-/// Merges server notices with read state saved on the device:
-/// a notice is read if either side says so, so reads survive a restart.
+/// Merges server notices with read state chosen on the device.
+/// The device's choice wins, so reads and unreads survive a restart.
 class NoticeRepositoryImpl implements NoticeRepository {
   NoticeRepositoryImpl({required this._remote, required this._local});
 
@@ -28,15 +28,16 @@ class NoticeRepositoryImpl implements NoticeRepository {
         final response = await _remote.fetchNotices(
           unreadOnly: filter == NoticeFilter.unread,
         );
-        final readOnDevice = await _local.readIds();
+        final onDevice = await _local.readStates();
         final feed = response.toEntity();
         _knownIds.addAll(feed.notices.map((n) => n.id));
 
         final merged = [
           for (final notice in feed.notices)
-            readOnDevice.contains(notice.id)
-                ? notice.copyWith(isRead: true)
-                : notice,
+            switch (onDevice[notice.id]) {
+              final bool read => notice.copyWith(isRead: read),
+              null => notice,
+            },
         ];
         return feed.copyWith(
           notices: filter == NoticeFilter.unread
@@ -48,21 +49,27 @@ class NoticeRepositoryImpl implements NoticeRepository {
   @override
   Future<void> markAsRead(String id) => _guard(() async {
     await _remote.markAsRead(id);
-    await _saveLocally([id]);
+    await _saveLocally([id], read: true);
+  });
+
+  @override
+  Future<void> markAsUnread(String id) => _guard(() async {
+    await _remote.markAsUnread(id);
+    await _saveLocally([id], read: false);
   });
 
   @override
   Future<int> markAllAsRead() => _guard(() async {
     final result = await _remote.markAllAsRead();
-    await _saveLocally(_knownIds);
+    await _saveLocally(_knownIds, read: true);
     return result.updated;
   });
 
   /// The server already accepted the change, so a failed local write must
   /// not roll back the UI. Log it and move on.
-  Future<void> _saveLocally(Iterable<String> ids) async {
+  Future<void> _saveLocally(Iterable<String> ids, {required bool read}) async {
     try {
-      await _local.addReadIds(ids);
+      await _local.saveReadState(ids, read: read);
     } on Exception catch (error, stack) {
       developer.log(
         'Could not save read state on device',

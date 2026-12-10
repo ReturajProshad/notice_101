@@ -6,7 +6,7 @@ import 'package:notice_101/core/network/mock_http_adapter.dart';
 /// Loads the raw mock JSON. Injected so tests can read the file directly.
 typedef MockJsonLoader = Future<String> Function();
 
-/// Fake notices backend with the brief's four endpoints.
+/// Fake notices backend: the brief's endpoints plus mark-unread.
 /// Read flags live in memory, so the next GET reflects a successful POST.
 class NoticesMockApi {
   NoticesMockApi({required this._loadJson, DateTime Function()? clock})
@@ -55,14 +55,19 @@ class NoticesMockApi {
     }
 
     final markRead = _markReadPath.firstMatch(path);
-    if (method == 'POST' && markRead != null) {
+    final read = switch (method) {
+      'POST' => true,
+      'DELETE' => false,
+      _ => null,
+    };
+    if (markRead != null && read != null) {
       final id = markRead.group(1)!;
       final notice = store[id];
       if (notice == null) {
         return const MockResponse(404, {'message': 'Notice not found'});
       }
-      notice['is_read'] = true;
-      return MockResponse(200, {'id': id, 'is_read': true});
+      notice['is_read'] = read;
+      return MockResponse(200, {'id': id, 'is_read': read});
     }
 
     return const MockResponse(404, {'message': 'Not found'});

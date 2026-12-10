@@ -20,6 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FakeNoticeRepository implements NoticeRepository {
   final List<Completer<NoticeFeed>> loads = [];
   final List<String> markReadCalls = [];
+  final List<String> markUnreadCalls = [];
   int markAllCalls = 0;
 
   /// When set, every save waits for it before finishing.
@@ -40,6 +41,12 @@ class FakeNoticeRepository implements NoticeRepository {
   @override
   Future<void> markAsRead(String id) async {
     markReadCalls.add(id);
+    await _save();
+  }
+
+  @override
+  Future<void> markAsUnread(String id) async {
+    markUnreadCalls.add(id);
     await _save();
   }
 
@@ -65,6 +72,7 @@ Notice testNotice({
   NoticeCategory category = NoticeCategory.exams,
   Duration age = const Duration(hours: 2),
   bool isRead = false,
+  String? attachmentUrl,
 }) => Notice(
   id: id,
   category: category,
@@ -72,6 +80,7 @@ Notice testNotice({
   body: const LocalizedText(en: 'Body', bn: 'বিবরণ'),
   publishedAt: testNow.subtract(age),
   isRead: isRead,
+  attachmentUrl: attachmentUrl,
 );
 
 NoticeFeed testFeed(List<Notice> notices) =>

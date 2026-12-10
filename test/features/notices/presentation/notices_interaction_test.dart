@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
@@ -22,6 +23,7 @@ void main() {
       category: NoticeCategory.general,
       age: const Duration(days: 3),
       isRead: true,
+      attachmentUrl: 'https://example.com/files/holiday-list.pdf',
     ),
   ]);
 
@@ -145,5 +147,109 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('The next save will fail once'), findsOneWidget);
+  });
+
+  testWidgets('swiping marks read, and Undo puts it back', (tester) async {
+    await pumpLoaded(tester);
+
+    await tester.drag(
+      find.text('Exam routine published'),
+      const Offset(500, 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(unreadPill('1'), findsOneWidget);
+    expect(find.text('Marked as read'), findsOneWidget);
+    expect(find.text('Exam routine published'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+    await tester.pumpAndSettle();
+
+    expect(unreadPill('2'), findsOneWidget);
+    expect(repository.markUnreadCalls, ['n1']);
+  });
+
+  testWidgets('swiping a read notice marks it unread', (tester) async {
+    await pumpLoaded(tester);
+
+    await tester.drag(find.text('Holiday notice'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+
+    expect(unreadPill('3'), findsOneWidget);
+    expect(find.text('Marked as unread'), findsOneWidget);
+  });
+
+  testWidgets('a failed swipe rolls back with Retry, not Undo', (tester) async {
+    await pumpLoaded(tester);
+    repository.failSaves = true;
+
+    await tester.drag(find.text('Holiday notice'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+
+    expect(unreadPill('2'), findsOneWidget);
+    expect(find.text("Couldn't mark as unread"), findsOneWidget);
+    expect(find.widgetWithText(SnackBarAction, 'Undo'), findsNothing);
+  });
+
+  testWidgets('category chips filter the list and explain an empty one', (
+    tester,
+  ) async {
+    await pumpLoaded(tester);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Classes'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoticeCard), findsOneWidget);
+    expect(find.text('New live class added'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'Classes'));
+    await tester.tap(find.widgetWithText(FilterChip, 'General'));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Unread'));
+    await tester.pumpAndSettle();
+    expect(find.text("You're all caught up"), findsOneWidget);
+  });
+
+  testWidgets('attachment chip shows the file and copies its link', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map<Object?, Object?>)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pumpLoaded(tester);
+
+    await tester.tap(find.text('Holiday notice'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ActionChip, 'holiday-list.pdf'));
+    await tester.pumpAndSettle();
+
+    expect(copied, 'https://example.com/files/holiday-list.pdf');
+    expect(find.text('Link copied'), findsOneWidget);
+  });
+
+  testWidgets('an empty category under All says nothing is here', (
+    tester,
+  ) async {
+    repository = FakeNoticeRepository();
+    await pumpNoticeApp(tester, repository: repository);
+    repository.lastLoad.complete(testFeed([testNotice(id: 'only')]));
+    await settleLoad(tester);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'General'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nothing here'), findsOneWidget);
+    expect(find.text("You're all caught up"), findsNothing);
   });
 }

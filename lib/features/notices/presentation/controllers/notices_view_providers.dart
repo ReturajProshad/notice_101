@@ -1,4 +1,5 @@
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
+import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_filter.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_controller.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,6 +12,16 @@ class SelectedFilter extends _$SelectedFilter {
   NoticeFilter build() => NoticeFilter.all;
 
   void select(NoticeFilter filter) => state = filter;
+}
+
+/// Optional category on top of All / Unread; null shows every category.
+@riverpod
+class SelectedCategory extends _$SelectedCategory {
+  @override
+  NoticeCategory? build() => null;
+
+  void toggle(NoticeCategory category) =>
+      state = state == category ? null : category;
 }
 
 /// The one notice opened in place, if any.
@@ -35,11 +46,14 @@ int unreadCount(Ref ref) {
 @riverpod
 List<Notice> visibleNotices(Ref ref) {
   final notices = ref.watch(noticesControllerProvider).value?.notices ?? [];
-  if (ref.watch(selectedFilterProvider) == NoticeFilter.all) return notices;
-
+  final unreadOnly = ref.watch(selectedFilterProvider) == NoticeFilter.unread;
+  final category = ref.watch(selectedCategoryProvider);
   final opened = ref.watch(expandedNoticeProvider);
+
   return [
     for (final n in notices)
-      if (!n.isRead || n.id == opened) n,
+      if ((category == null || n.category == category) &&
+          (!unreadOnly || !n.isRead || n.id == opened))
+        n,
   ];
 }

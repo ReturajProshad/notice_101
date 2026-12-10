@@ -29,6 +29,13 @@ class NoticeRemoteDataSource {
     return MarkReadResponseDto.fromJson(response.data!);
   }
 
+  Future<MarkReadResponseDto> markAsUnread(String id) async {
+    final response = await _dio.delete<Map<String, dynamic>>(
+      NoticeEndpoints.markRead(id),
+    );
+    return MarkReadResponseDto.fromJson(response.data!);
+  }
+
   Future<ReadAllResponseDto> markAllAsRead() async {
     final response = await _dio.post<Map<String, dynamic>>(
       NoticeEndpoints.readAll,

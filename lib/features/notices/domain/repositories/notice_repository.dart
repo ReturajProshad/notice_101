@@ -8,6 +8,8 @@ abstract interface class NoticeRepository {
 
   Future<void> markAsRead(String id);
 
+  Future<void> markAsUnread(String id);
+
   /// Returns how many notices the server changed.
   Future<int> markAllAsRead();
 }

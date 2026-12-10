@@ -6,6 +6,7 @@ abstract class LocaleKeys {
   static const app_title = 'app.title';
   static const app = 'app';
   static const common_retry = 'common.retry';
+  static const common_undo = 'common.undo';
   static const common = 'common';
   static const notices_title = 'notices.title';
   static const notices_loading = 'notices.loading';
@@ -28,7 +29,20 @@ abstract class LocaleKeys {
   static const notices_error_mark_read_failed =
       'notices.error.mark_read_failed';
   static const notices_error_mark_all_failed = 'notices.error.mark_all_failed';
+  static const notices_error_mark_unread_failed =
+      'notices.error.mark_unread_failed';
   static const notices_error = 'notices.error';
+  static const notices_no_match_title = 'notices.no_match.title';
+  static const notices_no_match_message = 'notices.no_match.message';
+  static const notices_no_match = 'notices.no_match';
+  static const notices_swipe_mark_read = 'notices.swipe.mark_read';
+  static const notices_swipe_mark_unread = 'notices.swipe.mark_unread';
+  static const notices_swipe = 'notices.swipe';
+  static const notices_marked_read = 'notices.marked_read';
+  static const notices_marked_unread = 'notices.marked_unread';
+  static const notices_attachment_label = 'notices.attachment.label';
+  static const notices_attachment_copied = 'notices.attachment.copied';
+  static const notices_attachment = 'notices.attachment';
   static const notices = 'notices';
   static const category_exams = 'category.exams';
   static const category_classes = 'category.classes';

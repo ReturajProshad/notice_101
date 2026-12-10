@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:notice_101/features/notices/di/notices_providers.dart';
+import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_filter.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_controller.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_view_providers.dart';
@@ -36,7 +37,7 @@ void main() {
       testFeed([
         testNotice(id: 'a'),
         testNotice(id: 'b'),
-        testNotice(id: 'c', isRead: true),
+        testNotice(id: 'c', isRead: true, category: NoticeCategory.general),
       ]),
     );
     await container.read(noticesControllerProvider.future);
@@ -94,6 +95,28 @@ void main() {
     });
   });
 
+  group('markAsUnread', () {
+    test('marks unread at once and saves through the unread call', () async {
+      expect(await controller().markAsUnread('c'), isTrue);
+      expect(isRead('c'), isFalse);
+      expect(container.read(unreadCountProvider), 3);
+      expect(repository.markUnreadCalls, ['c']);
+      expect(repository.markReadCalls, isEmpty);
+    });
+
+    test('a failed save rolls back to read', () async {
+      repository.failSaves = true;
+
+      expect(await controller().markAsUnread('c'), isFalse);
+      expect(isRead('c'), isTrue);
+    });
+
+    test('does nothing for a notice that is already unread', () async {
+      expect(await controller().markAsUnread('a'), isTrue);
+      expect(repository.markUnreadCalls, isEmpty);
+    });
+  });
+
   group('markAllAsRead', () {
     test('marks everything read at once', () async {
       expect(await controller().markAllAsRead(), isTrue);
@@ -139,6 +162,23 @@ void main() {
 
       container.read(expandedNoticeProvider.notifier).close();
       expect(container.read(visibleNoticesProvider).map((n) => n.id), ['b']);
+    });
+
+    test('a category narrows either filter; tapping it again clears', () {
+      final category = container.read(selectedCategoryProvider.notifier)
+        ..toggle(NoticeCategory.general);
+      expect(container.read(visibleNoticesProvider).map((n) => n.id), ['c']);
+
+      container
+          .read(selectedFilterProvider.notifier)
+          .select(NoticeFilter.unread);
+      expect(container.read(visibleNoticesProvider), isEmpty);
+
+      category.toggle(NoticeCategory.general);
+      expect(container.read(visibleNoticesProvider).map((n) => n.id), [
+        'a',
+        'b',
+      ]);
     });
   });
 }

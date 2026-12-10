@@ -61,6 +61,64 @@ abstract class _$SelectedFilter extends $Notifier<NoticeFilter> {
   }
 }
 
+/// Optional category on top of All / Unread; null shows every category.
+
+@ProviderFor(SelectedCategory)
+final selectedCategoryProvider = SelectedCategoryProvider._();
+
+/// Optional category on top of All / Unread; null shows every category.
+final class SelectedCategoryProvider
+    extends $NotifierProvider<SelectedCategory, NoticeCategory?> {
+  /// Optional category on top of All / Unread; null shows every category.
+  SelectedCategoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'selectedCategoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$selectedCategoryHash();
+
+  @$internal
+  @override
+  SelectedCategory create() => SelectedCategory();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NoticeCategory? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NoticeCategory?>(value),
+    );
+  }
+}
+
+String _$selectedCategoryHash() => r'255a7313aa83b183340c2259ae4baa50610f7c87';
+
+/// Optional category on top of All / Unread; null shows every category.
+
+abstract class _$SelectedCategory extends $Notifier<NoticeCategory?> {
+  NoticeCategory? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<NoticeCategory?, NoticeCategory?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<NoticeCategory?, NoticeCategory?>,
+              NoticeCategory?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The one notice opened in place, if any.
 
 @ProviderFor(ExpandedNotice)
@@ -206,4 +264,4 @@ final class VisibleNoticesProvider
   }
 }
 
-String _$visibleNoticesHash() => r'c9b0bbcc42a3b57d1badd055c4a4daef1dc8c534';
+String _$visibleNoticesHash() => r'62f98d857b912f80cfe970ace8e538253e3fa86e';

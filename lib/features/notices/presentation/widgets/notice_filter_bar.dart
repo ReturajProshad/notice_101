@@ -4,37 +4,47 @@ import 'package:material_ui/material_ui.dart';
 import 'package:notice_101/core/l10n/locale_keys.g.dart';
 import 'package:notice_101/core/theme/theme_context.dart';
 import 'package:notice_101/core/widgets/responsive.dart';
+import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_filter.dart';
 import 'package:notice_101/features/notices/presentation/controllers/notices_view_providers.dart';
+import 'package:notice_101/features/notices/presentation/formatters/notice_labels.dart';
+import 'package:notice_101/features/notices/presentation/widgets/category_style.dart';
 
-/// All / Unread chips. The Unread chip carries the live unread count.
+/// All / Unread chips, then category chips, in one scrollable row.
+/// The Unread chip carries the live unread count.
 class NoticeFilterBar extends ConsumerWidget {
   const NoticeFilterBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(selectedFilterProvider);
+    final category = ref.watch(selectedCategoryProvider);
     final unread = ref.watch(unreadCountProvider);
     void select(NoticeFilter filter) {
       ref.read(selectedFilterProvider.notifier).select(filter);
       ref.read(expandedNoticeProvider.notifier).close();
     }
 
-    final padding = Responsive.listPadding(context, vertical: 0);
+    void toggleCategory(NoticeCategory value) {
+      ref.read(selectedCategoryProvider.notifier).toggle(value);
+      ref.read(expandedNoticeProvider.notifier).close();
+    }
 
-    return Container(
-      // Full width, so the chips start at the left edge like the wireframe.
-      width: double.infinity,
-      padding: padding.copyWith(top: context.spacing.sm),
-      child: Wrap(
-        spacing: context.spacing.sm,
-        runSpacing: context.spacing.sm,
+    final spacing = context.spacing;
+    final padding = Responsive.listPadding(context, vertical: 0);
+    final gap = SizedBox(width: spacing.sm);
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: padding.copyWith(top: spacing.sm),
+      child: Row(
         children: [
           ChoiceChip(
             label: Text(context.tr(LocaleKeys.notices_filter_all)),
             selected: selected == NoticeFilter.all,
             onSelected: (_) => select(NoticeFilter.all),
           ),
+          gap,
           ChoiceChip(
             label: Row(
               mainAxisSize: MainAxisSize.min,
@@ -52,6 +62,19 @@ class NoticeFilterBar extends ConsumerWidget {
             selected: selected == NoticeFilter.unread,
             onSelected: (_) => select(NoticeFilter.unread),
           ),
+          SizedBox(
+            height: spacing.xl,
+            child: VerticalDivider(width: spacing.lg),
+          ),
+          for (final value in NoticeCategory.values) ...[
+            FilterChip(
+              avatar: Icon(value.icon, size: 18),
+              label: Text(context.categoryLabel(value)),
+              selected: category == value,
+              onSelected: (_) => toggleCategory(value),
+            ),
+            if (value != NoticeCategory.values.last) gap,
+          ],
         ],
       ),
     );

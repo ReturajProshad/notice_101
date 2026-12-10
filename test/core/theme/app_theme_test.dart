@@ -22,5 +22,46 @@ void main() {
       expect(AppTheme.light.extension<AppSpacing>(), isNotNull);
       expect(AppTheme.dark.extension<AppSpacing>(), isNotNull);
     });
+
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      testWidgets('selected chips keep a readable label '
+          '(${theme.brightness.name})', (tester) async {
+        Color labelColor(String text) => tester
+            .widget<RichText>(
+              find.descendant(
+                of: find.text(text),
+                matching: find.byType(RichText),
+              ),
+            )
+            .text
+            .style!
+            .color!;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Material(
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    label: const Text('choice'),
+                    selected: true,
+                    onSelected: (_) {},
+                  ),
+                  FilterChip(
+                    label: const Text('filter'),
+                    selected: true,
+                    onSelected: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        expect(labelColor('choice'), theme.colorScheme.onPrimary);
+        expect(labelColor('filter'), theme.colorScheme.onPrimary);
+      });
+    }
   });
 }

@@ -66,6 +66,17 @@ void main() {
     expect(unread.map((n) => n['id']), isNot(contains('n_001')));
   });
 
+  test('DELETE /notices/{id}/read marks it unread again', () async {
+    expect(await send('DELETE', '/notices/n_002/read'), {
+      'id': 'n_002',
+      'is_read': false,
+    });
+    final unread = noticesOf(
+      await send('GET', '/notices', {'filter': 'unread'}),
+    );
+    expect(unread.map((n) => n['id']), contains('n_002'));
+  });
+
   test('POST /notices/read-all reports the count and clears unread', () async {
     final unreadBefore = noticesOf(
       await send('GET', '/notices', {'filter': 'unread'}),

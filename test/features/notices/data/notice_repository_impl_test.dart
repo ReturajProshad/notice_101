@@ -26,13 +26,22 @@ class _FakeProbe implements ConnectivityProbe {
 }
 
 class _FakeLocal implements NoticeLocalDataSource {
-  final Set<String> ids = {};
+  final Map<String, bool> states = {};
+
+  Set<String> get ids => {
+    for (final MapEntry(:key, :value) in states.entries)
+      if (value) key,
+  };
 
   @override
-  Future<Set<String>> readIds() async => {...ids};
+  Future<Map<String, bool>> readStates() async => {...states};
 
   @override
-  Future<void> addReadIds(Iterable<String> newIds) async => ids.addAll(newIds);
+  Future<void> saveReadState(Iterable<String> ids, {required bool read}) async {
+    for (final id in ids) {
+      states[id] = read;
+    }
+  }
 }
 
 void main() {
@@ -88,6 +97,18 @@ void main() {
 
     final unread = await repository.getNotices(filter: NoticeFilter.unread);
     expect(unread.notices.map((n) => n.id), isNot(contains('n_001')));
+  });
+
+  test('markAsUnread beats a server read and survives a restart', () async {
+    final before = await repository.getNotices();
+    expect(before.notices.firstWhere((n) => n.id == 'n_002').isRead, isTrue);
+
+    await repository.markAsUnread('n_002');
+    expect(local.states['n_002'], isFalse);
+
+    repository = buildRepository();
+    final after = await repository.getNotices();
+    expect(after.notices.firstWhere((n) => n.id == 'n_002').isRead, isFalse);
   });
 
   test('markAllAsRead returns the count and saves every id', () async {

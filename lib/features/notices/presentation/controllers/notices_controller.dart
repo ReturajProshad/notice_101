@@ -29,16 +29,25 @@ class NoticesController extends _$NoticesController {
 
   /// Marks [id] read at once, then saves. Returns false if the save failed
   /// and the notice was rolled back to unread.
-  Future<bool> markAsRead(String id) async {
-    final notice = state.value?.notices.where((n) => n.id == id).firstOrNull;
-    if (notice == null || notice.isRead || !_saving.add(id)) return true;
+  Future<bool> markAsRead(String id) => _saveOne(id, read: true);
 
-    _setRead({id}, read: true);
+  /// Marks [id] unread at once, then saves; rolls back like [markAsRead].
+  Future<bool> markAsUnread(String id) => _saveOne(id, read: false);
+
+  Future<bool> _saveOne(String id, {required bool read}) async {
+    final notice = state.value?.notices.where((n) => n.id == id).firstOrNull;
+    if (notice == null || notice.isRead == read || !_saving.add(id)) {
+      return true;
+    }
+
+    _setRead({id}, read: read);
     try {
-      await ref.read(markNoticeAsReadProvider).call(id);
+      await (read
+          ? ref.read(markNoticeAsReadProvider).call(id)
+          : ref.read(markNoticeAsUnreadProvider).call(id));
       return true;
     } on NoticeFailure {
-      _setRead({id}, read: false);
+      _setRead({id}, read: !read);
       return false;
     } finally {
       _saving.remove(id);
