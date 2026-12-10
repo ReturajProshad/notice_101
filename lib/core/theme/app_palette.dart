@@ -14,6 +14,7 @@ abstract final class AppPalette {
   static const Color mist = Color(0xFFF4F8FA);
   static const Color line = Color(0xFFD9E3E8);
   static const Color lineSoft = Color(0xFFE8EEF1);
+  static const Color placeholder = Color(0xFFDDE4EA);
   static const Color slate = Color(0xFF5B6E77);
 
   // Dark mode variants.

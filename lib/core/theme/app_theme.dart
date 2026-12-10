@@ -23,7 +23,7 @@ abstract final class AppTheme {
       onSurface: AppPalette.ink,
       onSurfaceVariant: AppPalette.slate,
       surfaceContainerLow: AppPalette.mist,
-      surfaceContainerHighest: AppPalette.lineSoft,
+      surfaceContainerHighest: AppPalette.placeholder,
       outline: AppPalette.line,
       outlineVariant: AppPalette.lineSoft,
       inverseSurface: AppPalette.ink,
