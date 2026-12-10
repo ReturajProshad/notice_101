@@ -4,8 +4,7 @@ import 'package:notice_101/core/l10n/app_locales.dart';
 import 'package:notice_101/core/l10n/locale_keys.g.dart';
 
 /// App-bar action that switches between English and Bangla.
-///
-/// easy_localization saves the chosen locale, so it survives a restart.
+/// easy_localization saves the choice, so it survives a restart.
 class LanguageToggle extends StatelessWidget {
   const LanguageToggle({super.key});
 

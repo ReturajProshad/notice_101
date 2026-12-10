@@ -1,0 +1,128 @@
+{
+  "seed_time": "2026-12-10T06:00:00Z",
+  "notices": [
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।",
+      "published_at": "2026-12-10T05:30:00Z",
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।",
+      "published_at": "2026-12-07T03:00:00Z",
+      "is_read": true
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার অনুস্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
+      "published_at": "2026-12-10T04:00:00Z",
+      "is_read": false
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes and features.",
+      "body_bn": "সর্বশেষ ফিক্স ও ফিচার পেতে অ্যাপ আপডেট করুন।",
+      "published_at": "2026-12-06T11:30:00Z",
+      "is_read": true
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday's English class recording is now available.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।",
+      "published_at": "2026-12-09T04:00:00Z",
+      "is_read": true,
+      "attachment_url": "https://example.com/recordings/english-live-class"
+    },
+    {
+      "id": "n_006",
+      "category": "exams",
+      "title_en": "Exam routine published",
+      "title_bn": "পরীক্ষার রুটিন প্রকাশিত",
+      "body_en": "The half-yearly exam routine is out. Check your subject dates and plan your revision.",
+      "body_bn": "অর্ধবার্ষিক পরীক্ষার রুটিন প্রকাশিত হয়েছে। আপনার বিষয়ের তারিখ দেখে রিভিশনের পরিকল্পনা করুন।",
+      "published_at": "2026-12-10T01:00:00Z",
+      "is_read": false,
+      "attachment_url": "https://example.com/files/half-yearly-routine.pdf"
+    },
+    {
+      "id": "n_007",
+      "category": "classes",
+      "title_en": "New live class added",
+      "title_bn": "নতুন লাইভ ক্লাস যোগ হয়েছে",
+      "body_en": "A new Chemistry live class has been added for Thursday at 8 PM.",
+      "body_bn": "বৃহস্পতিবার রাত ৮টায় রসায়নের একটি নতুন লাইভ ক্লাস যোগ করা হয়েছে।",
+      "published_at": "2026-12-09T08:00:00Z",
+      "is_read": false
+    },
+    {
+      "id": "n_008",
+      "category": "general",
+      "title_en": "Fee reminder",
+      "title_bn": "ফি পরিশোধের অনুস্মারক",
+      "body_en": "Please pay this month's course fee by the 15th to keep your access.",
+      "body_bn": "কোর্সে প্রবেশাধিকার চালু রাখতে ১৫ তারিখের মধ্যে এ মাসের ফি পরিশোধ করুন।",
+      "published_at": "2026-12-04T05:00:00Z",
+      "is_read": true
+    },
+    {
+      "id": "n_009",
+      "category": "exams",
+      "title_en": "Model test results published",
+      "title_bn": "মডেল টেস্টের ফলাফল প্রকাশিত",
+      "body_en": "Results for Model Test 1 are now available in your dashboard.",
+      "body_bn": "মডেল টেস্ট ১-এর ফলাফল এখন আপনার ড্যাশবোর্ডে পাওয়া যাচ্ছে।",
+      "published_at": "2026-12-08T06:00:00Z",
+      "is_read": false
+    },
+    {
+      "id": "n_010",
+      "category": "general",
+      "title_en": "Help desk hours extended",
+      "title_bn": "হেল্প ডেস্কের সময় বাড়ানো হয়েছে",
+      "body_en": "Our help desk is now open from 9 AM to 11 PM every day.",
+      "body_bn": "আমাদের হেল্প ডেস্ক এখন প্রতিদিন সকাল ৯টা থেকে রাত ১১টা পর্যন্ত খোলা।",
+      "published_at": "2026-12-02T09:00:00Z",
+      "is_read": true
+    },
+    {
+      "id": "n_011",
+      "category": "classes",
+      "title_en": "Physics doubt-solving session",
+      "title_bn": "পদার্থবিজ্ঞানের প্রশ্নোত্তর সেশন",
+      "body_en": "Bring your questions to tonight's Physics doubt-solving session at 9 PM.",
+      "body_bn": "আজ রাত ৯টায় পদার্থবিজ্ঞানের প্রশ্নোত্তর সেশনে আপনার প্রশ্ন নিয়ে আসুন।",
+      "published_at": "2026-12-10T03:00:00Z",
+      "is_read": false
+    },
+    {
+      "id": "n_012",
+      "category": "exams",
+      "title_en": "Admit card available",
+      "title_bn": "প্রবেশপত্র পাওয়া যাচ্ছে",
+      "body_en": "Download your admit card for the final exam before Friday.",
+      "body_bn": "শুক্রবারের আগে চূড়ান্ত পরীক্ষার প্রবেশপত্র ডাউনলোড করুন।",
+      "published_at": "2026-11-30T07:00:00Z",
+      "is_read": true,
+      "attachment_url": "https://example.com/files/admit-card.pdf"
+    }
+  ]
+}

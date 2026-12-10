@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Raw colour values from the design brief.
-///
-/// Widgets never use these directly. They read colours from
-/// [ThemeData.colorScheme] so light and dark mode stay consistent.
+/// Raw colours from the brief. Widgets never use these directly;
+/// they read [ThemeData.colorScheme] so light and dark mode stay in sync.
 abstract final class AppPalette {
   // Brief palette.
   static const Color brand = Color(0xFF0891B2);

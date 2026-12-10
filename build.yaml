@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # API uses snake_case; Dart fields stay camelCase without @JsonKey noise.
+          field_rename: snake
+          explicit_to_json: true
+          checked: true
